@@ -5,23 +5,25 @@ window.B1Maps={"regions":{"atlas":{"worlds":["temple","council","market","olive"
 (() => {
   const data = window.B1Maps;
   const worlds = data.regions.atlas.worlds;
+  const names = {scroll:'千年街道'};
   const pages = Object.fromEntries(worlds.flatMap(w => data.worlds[w].pages)
     .map(key => [key, structuredClone(data.pages[key])]));
-  const edited = new Set(['region','scroll','scroll-dungeon','voyage']);
+  const edited = new Set(['scroll','scroll-dungeon','voyage']);
   const agora = new Set(['council','market','olive']);
   function asset(key, before) {
-    if (!before && key === 'castle') return 'art/castle-clear.png';
-    if (!before && edited.has(key)) return 'art/' + key + '.png';
-    if (!before && agora.has(key)) return 'art/agora/' + key + '.png';
+    if (!before && key === 'region') return 'art/region-river.webp?v=6b40863f6a87';
+    if (!before && key === 'castle') return 'art/castle-clear.webp';
+    if (!before && edited.has(key)) return 'art/' + key + '.webp';
+    if (!before && agora.has(key)) return 'art/agora/' + key + '.webp';
     return 'original/' + key + '.webp';
   }
 
   // 1672 × 941 の論理座標。画面端の道標で山里と港町を結ぶ。
   const village = pages.scroll, port = pages['scroll-dungeon'];
-  village.title = '千年街道・山里';
+  village.title = names.scroll + '・山里';
   village.nodes[5].xy = [110,723];
   village.paths[4] = 'M354 607 C277 617 204 623 177 675 Q172 714 110 723';
-  port.title = '千年街道・港町';
+  port.title = names.scroll + '・港町';
   port.nodes[0].xy = [1545,655];
   port.paths[0] = 'M1545 655 Q1460 676 1380 639 Q1310 565 1240 567';
   port.paths[1] = 'M1240 567 Q1165 566 1095 614 L1028 606';
@@ -52,14 +54,14 @@ window.B1Maps={"regions":{"atlas":{"worlds":["temple","council","market","olive"
     olive:'オリーブの木を巡る庭です。下隅の装飾枠を外し、書見台の本は残しました。',
     sky:'展望台の地球儀の中へ。南北の天空塔と空に浮かぶ地形はそのままです。',
     voyage:'半円の港と二つの灯台が目印。西の岩壁を上り、大河を渡って東の河口へ進みます。',
-    castle:'南の城門から青いドームと東の朱楼を通り、階段で西へ折り返して赤旗の王城へ。',
-    scroll:'対岸の朱楼から海を隔てた島です。山里と港町を一本の千年街道でつなぎます。',
+    castle:'南の城門から太陽の紋章の厩舎、青いドーム、海辺の朱楼へ。東階段を上り、高台の道を西へ戻ると赤旗の王城です。',
+    scroll:'山里の竪穴の集落から城下町と宿場を抜け、太鼓橋を渡って港町へ。桜の参道の先に道場があります。',
     gallery:'広場の額の奥にガラス屋根の展示館を置きました。扉の先は屋内の「肖像の回廊」です。',
     time:'砂時計が目印の博物館です。館内の時の階廊は現行のままです。'
   };
   const entrance = {
     temple:[16.8,39.8], council:[25.7,41.6], market:[14.6,56.4], olive:[26.8,58.2],
-    sky:[45.1,24], voyage:[39.3,78], castle:[41.5,44.9], scroll:[91,41.5],
+    sky:[45.1,24], voyage:[39.3,78], castle:[39.6,42.1], scroll:[87,48.3],
     gallery:[46.6,59.6], time:[63.7,64.1]
   };
   // 屋根・港口を空ける。地名と科目名を同じ札に載せる。
@@ -68,14 +70,14 @@ window.B1Maps={"regions":{"atlas":{"worlds":["temple","council","market","olive"
     sky:[45,5.5], voyage:[39.4,93.4], castle:[40.6,30], scroll:[89.8,20.5],
     gallery:[50.9,71.4], time:[66.8,70.6]
   };
-  window.AtlasReview = {worlds, pages, asset, notes, entrance, labels};
+  window.AtlasReview = {worlds, names, pages, asset, notes, entrance, labels};
 })();
 
-window.AtlasReview.oldLabels = {...window.AtlasReview.labels};
 'use strict';
 // 地域図と詳細図を並べた際に、港からたどる街道が一致するようにする。
 (() => {
   const preview = window.AtlasReview;
+  preview.oldLabels = {...preview.labels};
   const garden = preview.pages.olive;
   // 左側の門を出発し、右側の門へ戻る。⑩から①への新たな解放線は描かない。
   garden.nodes[0].xy = [765,728];
@@ -89,13 +91,9 @@ window.AtlasReview.oldLabels = {...window.AtlasReview.labels};
   // 南岸の橋と河口が隠れない位置に地名札を移す。
   Object.assign(preview.labels, {
     market:[8.9,41.1], olive:[25.8,63.8], voyage:[19.6,94.4],
-    gallery:[50,44.5], time:[73.7,55.1]
+    castle:[37.8,20.8], scroll:[76.6,46.5],
+    gallery:[50,46.1], time:[74.1,59.9]
   });
-  const source = preview.asset;
-  preview.asset = (key,before) => {
-    if (key === 'region' && !before) return 'art/region-river.webp';
-    return source(key,before).replace(/\.png$/,'.webp');
-  };
 })();
 
 'use strict';
@@ -105,6 +103,7 @@ window.AtlasReview.oldLabels = {...window.AtlasReview.labels};
   const region = 'region', worlds = plan.worlds;
   let key = region, pick = worlds.indexOf('voyage'), before = false;
   const pages = () => before ? source.pages : plan.pages;
+  const worldName = w => (!before && plan.names[w]) || source.worlds[w].name;
   const here = () => key === region ? null : pages()[key];
   const world = () => here()?.world ?? worlds[pick];
   const count = () => here()?.nodes.length ?? worlds.length;
@@ -115,7 +114,7 @@ window.AtlasReview.oldLabels = {...window.AtlasReview.labels};
     for (const w of worlds) {
       const group = document.createElement('optgroup');
       const entry = source.worlds[w];
-      group.label = entry.name + ' ／ ' + entry.subject;
+      group.label = worldName(w) + ' ／ ' + entry.subject;
       for (const k of entry.pages) group.append(new Option(entry.subject + ' ｜ ' + pages()[k].title,k));
       select.append(group);
     }
@@ -151,10 +150,11 @@ window.AtlasReview.oldLabels = {...window.AtlasReview.labels};
       const a = x * 16.72, b = y * 9.41;
       svg('path',{d:'M'+a+' '+b+'L'+u*16.72+' '+v*9.41,class:'leader'},lines);
       svg('circle',{cx:a,cy:b,r:8,class:'anchor'},lines);
-      const pin = marker(u,v,entry.name + ' ' + entry.subject,'city',i);
+      const name = worldName(w);
+      const pin = marker(u,v,name + ' ' + entry.subject,'city',i);
       const subject = document.createElement('span');
       subject.textContent = entry.subject;
-      pin.textContent = entry.name;
+      pin.textContent = name;
       pin.append(subject);
     });
   }
@@ -182,7 +182,7 @@ window.AtlasReview.oldLabels = {...window.AtlasReview.labels};
     $('prev').disabled = key !== region && pick === 0;
     $('next').disabled = key !== region && pick === count()-1;
     if (key === region) {
-      $('heading').textContent = group.name+'　／　'+group.subject;
+      $('heading').textContent = worldName(world())+'　／　'+group.subject;
       $('note').textContent = before ? '現行の地域図です。地名を選ぶと、その場所の地図に入れます。' : plan.notes[world()];
       $('go').textContent = '地図を開く（Space）';
     } else {
