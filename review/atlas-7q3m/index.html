@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noimageindex,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>アトラス大陸｜街道と港の配置確認</title>
+<link rel="stylesheet" href="review.css">
+</head>
+<body>
+<header>
+ <div class="mast"><h1>アトラス大陸</h1><small>配置確認</small></div>
+ <nav aria-label="表示範囲">
+  <button id="back">地域図</button>
+  <select id="where" aria-label="地図を選ぶ"></select>
+ </nav>
+ <nav aria-label="比較">
+  <div class="modes"><button id="proposed" aria-pressed="true">修正案</button><button id="before" aria-pressed="false">現行</button></div>
+  <label><input type="checkbox" id="routes" checked>道と目印</label>
+ </nav>
+</header>
+<main>
+ <section id="field" aria-label="地図">
+  <img id="base" alt="">
+  <div id="layer"></div>
+  <span id="failed" role="alert" hidden>地図の画像が開けません。通信状況を確認して再読み込みしてください。</span>
+ </section>
+</main>
+<footer>
+ <div id="info" aria-live="polite"><h2 id="heading"></h2><p id="note"></p></div>
+ <div class="actions">
+  <button id="prev">前へ（←）</button>
+  <button id="next">次へ（→）</button>
+  <button id="go">開く（Space）</button>
+ </div>
+</footer>
+<script src="viewer.js"></script>
+</body>
+</html>
